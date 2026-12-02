@@ -4,8 +4,11 @@ import { api, useData, money, Brand, Message, OrderCard } from './shared.jsx'
 import Staff from './staff.jsx'
 import './style.css'
 
-const categories = ['Coffee', 'Cold drinks', 'Kitchen', 'Bakery']
-const categoryIcons = { Coffee: '☕︎', 'Cold drinks': '❄', Kitchen: '♨', Bakery: '✿' }
+const categories = ['Chai & Coffee', 'Coolers', 'Street Bites', 'Café Plates', 'Sweet Bites']
+const categoryIcons = {
+  'Chai & Coffee': '☕︎', Coolers: '❄', 'Street Bites': '✷', 'Café Plates': '♨', 'Sweet Bites': '✿',
+  Coffee: '☕︎', 'Cold drinks': '❄', Kitchen: '♨', Bakery: '✿',
+}
 const guestStates = {
   closed: 'This table is closed. Ask a member of staff to open it for your visit.',
   join: 'Join this table and show your pairing code to a member of staff.',
@@ -31,8 +34,12 @@ function Customer({ table }) {
   const cartPanel = useRef(null)
   const pending = useRef(false)
   const key = useRef(null)
-  const menuItems = menu.data || []
-  const tabs = ['All items', ...new Set([...categories, ...menuItems.map(item => item.category)])]
+  const rank = name => {
+    const index = categories.indexOf(name)
+    return index === -1 ? categories.length : index
+  }
+  const menuItems = [...(menu.data || [])].sort((first, second) => rank(first.category) - rank(second.category))
+  const tabs = ['All items', ...new Set(menuItems.map(item => item.category))]
   const visible = menuItems.filter(item => category === 'All items' || item.category === category)
   const cartItems = menuItems.filter(item => cart[item._id])
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
@@ -101,8 +108,8 @@ function Customer({ table }) {
       {!table && <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">CHHATRAPATI SAMBHAJINAGAR</p>
-          <h1>Good coffee.<br /><em>Slow mornings.</em></h1>
-          <p>Specialty coffee, flaky pastries and warm toasties. Take a seat and find your usual.</p>
+          <h1>Good chai.<br /><em>Slow mornings.</em></h1>
+          <p>Start with a masala chai, share a plate of misal pav, and stay for a little something sweet.</p>
           <a className="button" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a>
         </div>
         <div className="hero-image" role="img" aria-label="Warm café interior" />

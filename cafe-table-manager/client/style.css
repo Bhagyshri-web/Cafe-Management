@@ -167,3 +167,31 @@ input[type='checkbox'] { accent-color: var(--accent); width: 17px; height: 17px;
   .qr-card { position: absolute; top: 0; left: 0; margin: 0; border: 0; }
   .qr-card .no-print { display: none; }
 }
+
+/* Give the café photography and menu typography more room. */
+.hero { grid-template-columns: 1fr 1fr; min-height: 465px; }
+.hero-copy { padding: clamp(25px, 5.2vw, 68px); }
+.hero-image { margin: 12px 12px 12px 0; border-radius: 12px; }
+.hero-copy h1 { font-size: clamp(2.75rem, 6.1vw, 5.65rem); }
+.hero-copy > p:not(.eyebrow) { max-width: 320px; }
+.menu-section .section-heading { border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+.menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.menu-card { padding: 19px; transition: border-color .18s ease, box-shadow .18s ease; }
+.menu-card:focus-within, .menu-card:hover { border-color: #c7a997; box-shadow: 0 6px 18px #35241b12; }
+.menu-icon { border-radius: 50%; }
+.menu-info h3 { margin-block: 7px; }
+.menu-info p:not(.eyebrow) { max-width: 31ch; }
+.menu-price { border-top: 1px solid var(--line); padding-top: 11px; }
+@media (max-width: 900px) {
+  .hero { min-height: 360px; }
+  .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-copy { padding: 25px 20px; }
+  .hero-image { margin: 0 9px 9px; }
+  .menu-card { padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-card { transition: none; }
+}

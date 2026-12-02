@@ -2,16 +2,29 @@ import argon2 from 'argon2'
 import { pathToFileURL } from 'node:url'
 import { connect } from './db.js'
 
-export const sampleMenu = [
-  ['espresso', 'Double Espresso', 'Coffee', 'A rich, short double shot with a dark chocolate finish.', 12000],
-  ['flat-white', 'Flat White', 'Coffee', 'Two shots of espresso with silky steamed milk.', 18000],
-  ['mocha', 'Dark Chocolate Mocha', 'Coffee', 'Espresso, dark cocoa and steamed milk.', 21000],
-  ['cold-brew', 'Slow Cold Brew', 'Cold drinks', 'Coffee steeped overnight and poured over ice.', 19000],
-  ['peach-tea', 'Peach Iced Tea', 'Cold drinks', 'Black tea, peach and a splash of lemon.', 15000],
-  ['pesto-toast', 'Basil Pesto Toastie', 'Kitchen', 'Grilled sourdough with fresh basil pesto and mozzarella.', 24000],
-  ['croissant', 'Butter Croissant', 'Bakery', 'Flaky layers with a soft, buttery centre.', 14500],
-  ['brownie', 'Sea Salt Brownie', 'Bakery', 'Dark chocolate brownie finished with flaky sea salt.', 16000],
+const sampleMenu = [
+  ['espresso', 'Double Espresso', 'Chai & Coffee', 'A bold double shot with a dark chocolate finish.', 12000],
+  ['masala-chai', 'Masala Chai', 'Chai & Coffee', 'Slow-brewed milk tea with ginger, cardamom and warming spices.', 6500],
+  ['filter-coffee', 'South Indian Filter Coffee', 'Chai & Coffee', 'Strong filter decoction with frothy milk.', 9500],
+  ['jaggery-latte', 'Jaggery Latte', 'Chai & Coffee', 'Espresso and steamed milk sweetened with gur.', 16500],
+  ['kokum-cooler', 'Kokum Cooler', 'Coolers', 'Tart kokum with roasted cumin and a pinch of black salt.', 10500],
+  ['kesar-lassi', 'Kesar Lassi', 'Coolers', 'Chilled, thick yogurt with saffron and cardamom.', 13500],
+  ['nimbu-soda', 'Masala Nimbu Soda', 'Coolers', 'Fresh lime soda with mint and chaat masala.', 9500],
+  ['vada-pav', 'Mumbai Vada Pav', 'Street Bites', 'Spiced potato fritter with dry garlic chutney in a soft pav.', 7500],
+  ['kanda-poha', 'Kanda Poha', 'Street Bites', 'Turmeric poha with onions, peanuts, coriander and lemon.', 9500],
+  ['bun-maska', 'Bun Maska', 'Street Bites', 'Soft toasted bun generously spread with butter.', 8500],
+  ['misal-pav', 'Maharashtrian Misal Pav', 'Café Plates', 'Sprouted matki in spicy tarri, topped with farsan and served with pav.', 16500],
+  ['paneer-tikka-toastie', 'Paneer Tikka Toastie', 'Café Plates', 'Smoky paneer, capsicum and green chutney on griddled bread.', 19500],
+  ['pav-bhaji', 'Butter Pav Bhaji', 'Café Plates', 'Spiced vegetable mash with buttered pav, onions and lemon.', 17500],
+  ['gulab-jamun', 'Gulab Jamun', 'Sweet Bites', 'Two warm milk dumplings soaked in cardamom syrup.', 9500],
+  ['shrikhand', 'Kesar Shrikhand', 'Sweet Bites', 'Chilled strained yogurt with saffron and pistachios.', 12000],
 ]
+
+async function seedMenu(c) {
+  for (const [_id, name, category, description, price] of sampleMenu) {
+    await c.menu.updateOne({ _id }, { $setOnInsert: { name, category, description, price, available: true } }, { upsert: true })
+  }
+}
 
 export async function seed(c, email, password) {
   if (!email || !password || password.length < 12 || password.length > 128) {
@@ -20,9 +33,7 @@ export async function seed(c, email, password) {
   await c.staff.updateOne({ email: email.trim().toLowerCase() }, {
     $setOnInsert: { role: 'manager', passwordHash: await argon2.hash(password, { type: argon2.argon2id }), active: true },
   }, { upsert: true })
-  for (const [_id, name, category, description, price] of sampleMenu) {
-    await c.menu.updateOne({ _id }, { $setOnInsert: { name, category, description, price, available: true } }, { upsert: true })
-  }
+  await seedMenu(c)
   for (let number = 1; number <= 8; number++) {
     const _id = 'T-' + String(number).padStart(2, '0')
     await c.tables.updateOne({ _id }, { $setOnInsert: { status: 'Available', visit: null } }, { upsert: true })
@@ -32,8 +43,13 @@ export async function seed(c, email, password) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { client, c } = await connect(process.env.MONGODB_URI, process.env.MONGODB_DB)
   try {
-    await seed(c, process.env.BOOTSTRAP_EMAIL, process.env.BOOTSTRAP_PASSWORD)
-    console.log('Sample menu, tables and manager are ready.')
+    if (process.argv.includes('--menu-only')) {
+      await seedMenu(c)
+      console.log('Indian café menu items are ready. Existing items and prices were preserved.')
+    } else {
+      await seed(c, process.env.BOOTSTRAP_EMAIL, process.env.BOOTSTRAP_PASSWORD)
+      console.log('Sample menu, tables and manager are ready.')
+    }
   } finally {
     await client.close()
   }
