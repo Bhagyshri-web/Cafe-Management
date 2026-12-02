@@ -4,11 +4,17 @@ import { api, useData, money, Brand, Message, OrderCard } from './shared.jsx'
 import Staff from './staff.jsx'
 import './style.css'
 
-const categories = ['Chai & Coffee', 'Coolers', 'Street Bites', 'Café Plates', 'Sweet Bites']
+const categories = ['Momos', 'Pizza', 'Sandwiches', 'Sides', 'Chai & Coffee', 'Coolers', 'Sweet Bites']
 const categoryIcons = {
+  Momos: '♨', Pizza: '◔', Sandwiches: '▱', Sides: '✷',
   'Chai & Coffee': '☕︎', Coolers: '❄', 'Street Bites': '✷', 'Café Plates': '♨', 'Sweet Bites': '✿',
   Coffee: '☕︎', 'Cold drinks': '❄', Kitchen: '♨', Bakery: '✿',
 }
+const dishPhotos = new Map([
+  ['tandoori-paneer-momos', 'tandoori-paneer-momos.webp'],
+  ['paneer-tikka-pizza', 'paneer-tikka-pizza.webp'],
+  ['bombay-grilled-sandwich', 'bombay-grilled-sandwich.webp'],
+])
 const guestStates = {
   closed: 'This table is closed. Ask a member of staff to open it for your visit.',
   join: 'Join this table and show your pairing code to a member of staff.',
@@ -40,7 +46,9 @@ function Customer({ table }) {
   }
   const menuItems = [...(menu.data || [])].sort((first, second) => rank(first.category) - rank(second.category))
   const tabs = ['All items', ...new Set(menuItems.map(item => item.category))]
-  const visible = menuItems.filter(item => category === 'All items' || item.category === category)
+  const visible = menuItems
+    .filter(item => category === 'All items' || item.category === category)
+    .sort((first, second) => Number(dishPhotos.has(second._id)) - Number(dishPhotos.has(first._id)))
   const cartItems = menuItems.filter(item => cart[item._id])
   const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
   const total = cartItems.reduce((sum, item) => sum + item.price * cart[item._id], 0)
@@ -108,11 +116,13 @@ function Customer({ table }) {
       {!table && <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">CHHATRAPATI SAMBHAJINAGAR</p>
-          <h1>Good chai.<br /><em>Slow mornings.</em></h1>
-          <p>Start with a masala chai, share a plate of misal pav, and stay for a little something sweet.</p>
+          <h1>Good coffee.<br /><em>Slow mornings.</em></h1>
+          <p>Share a plate of momos, order a paneer tikka pizza, or grab a Bombay grilled sandwich with your coffee.</p>
           <a className="button" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a>
         </div>
-        <div className="hero-image" role="img" aria-label="Warm café interior" />
+        <div className="hero-image">
+          <img src="/images/cafe.jpg" alt="Cappuccino with latte art on a warm walnut table" fetchPriority="high" />
+        </div>
       </section>}
 
       {table && <section className="table-callout" aria-label="Dine-in access">
@@ -148,7 +158,7 @@ function Customer({ table }) {
       </section>}
 
       <section id="menu" className="menu-section">
-        <div className="section-heading"><div><p className="eyebrow">FROM THE COUNTER</p><h2>Our menu</h2></div>
+        <div className="section-heading"><h2>Our menu</h2>
           <p>All prices in INR</p></div>
         <div className="filter-bar" aria-label="Filter menu">
           {tabs.map(tab => <button key={tab} className={category === tab ? 'selected' : ''} aria-pressed={category === tab} onClick={() => setCategory(tab)}>{tab}</button>)}
@@ -157,9 +167,13 @@ function Customer({ table }) {
         {!menu.data && !menu.error && <p>Loading the menu…</p>}
         {menu.data && !visible.length && <p>There are no items in this category.</p>}
         <div className="menu-grid">
-          {visible.map(item => <article className="menu-card" key={item._id}>
-            <span className="menu-icon" aria-hidden="true">{categoryIcons[item.category] || '✦'}</span>
-            <div className="menu-info"><p className="eyebrow">{item.category}</p><h3>{item.name}</h3><p>{item.description}</p></div>
+          {visible.map(item => <article className={dishPhotos.has(item._id) ? 'menu-card menu-card-photo' : 'menu-card'} key={item._id}>
+            {dishPhotos.has(item._id) && <img className="dish-photo" src={'/images/' + dishPhotos.get(item._id)} alt="" loading="lazy" />}
+            <div className="menu-card-top">
+              <span className="menu-icon" aria-hidden="true">{categoryIcons[item.category] || '✦'}</span>
+              <p className="eyebrow">{item.category}</p>
+            </div>
+            <div className="menu-info"><h3>{item.name}</h3><p>{item.description}</p></div>
             <div className="menu-price split">
               <strong>{money(item.price)}</strong>
               <button className="button outline small" disabled={busy || !item.available || (cart[item._id] || 0) === 20} onClick={() => quantity(item._id, 1)} aria-label={'Add ' + item.name}>
@@ -178,12 +192,18 @@ function Customer({ table }) {
       </section>}
 
       <section className="visit-section" id="visit">
-        <div><p className="eyebrow">PLAN YOUR VISIT</p><h2>See you at the café.</h2></div>
+        <div><h2>Visit the café</h2></div>
         <div><h3>Where to find us</h3><p>Chhatrapati Sambhajinagar, Maharashtra</p></div>
         <div><h3>Opening hours</h3><p>Daily · 9:00 am to 9:00 pm</p></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell split"><Brand /><a href="/staff">Staff sign-in ↗</a></div></footer>
+    {count > 0 && !showCart && <div className="mobile-cart">
+      <button className="button" onClick={() => setShowCart(true)}>
+        <span>View cart <small>· {count} {count === 1 ? 'item' : 'items'}</small></span>
+        <strong>{money(total)}</strong>
+      </button>
+    </div>}
   </>
 }
 
