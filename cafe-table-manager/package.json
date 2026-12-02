@@ -1,0 +1,28 @@
+{
+  "name": "cafe-table-manager",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --env-file-if-exists=.env --test",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/start.js",
+    "seed": "node --env-file-if-exists=.env server/seed.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "argon2": "^0.45.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "mongodb": "^7.9.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.1",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
